@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finseek"
+version = "0.1.0"
+description = "A retriever fine-tuned for financial question answering, with cited RAG answers"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "scikit-learn", "sentence-transformers>=3.0", "accelerate>=1.1", "datasets", "requests"]
+
+[project.optional-dependencies]
+demo = ["gradio>=4", "transformers"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

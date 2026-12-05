@@ -1,0 +1,9 @@
+numpy
+scipy
+scikit-learn
+sentence-transformers>=3.0
+datasets
+requests
+gradio>=4
+transformers
+accelerate
