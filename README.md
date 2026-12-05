@@ -2,6 +2,17 @@
 
 ![tests](https://github.com/Suryanshu24052006/finseek/actions/workflows/ci.yml/badge.svg)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Suryanshu24052006/finseek/blob/main/notebooks/colab.ipynb)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+
+**In 30 seconds**
+- Fine-tunes a 33M-parameter embedding model on 5,500 finance questions with contrastive loss and
+  BM25 hard negatives, then measures the gain on 648 held-out questions with a significance test.
+- Compares five retrieval systems: BM25 (written from scratch), the base model, the fine-tuned model,
+  hybrid search and a cross-encoder reranker.
+- Serves the result as a RAG demo whose answers cite numbered sources, with citations checked in code.
+- 10 tests (including a real train-and-evaluate run on a tiny model) and CI; one Colab notebook
+  reproduces every number and publishes the model and demo.
 
 Most RAG demos plug in an off-the-shelf embedding model and stop. FinSeek asks the question an
 ML team actually asks: **does training our own retriever on in-domain data beat the
@@ -111,6 +122,22 @@ tests/        fast unit tests and an end-to-end smoke test
 - Forum answers are opinions, often from 2009–2017; the demo is general information, not financial advice.
 - The citation check confirms that cited passages exist, not that they support the claim.
   Answer faithfulness would need an LLM judge or human review.
+
+## Questions this project prepares you for
+
+- **Why fine-tune instead of using a bigger model?** Latency and cost: a 33M model embeds a query in
+  milliseconds on CPU. The experiment measures how much in-domain data closes the gap.
+- **What is a hard negative, and why skip BM25's top 2?** An answer that shares keywords with the question
+  but is not relevant. The very top hits are often relevant but unlabelled, so using them would teach the
+  model to push away correct answers.
+- **How does MultipleNegativesRankingLoss work?** Softmax over the similarities of each question with every
+  answer in the batch; the correct answer is the target class, so larger batches give more negatives.
+- **Why reciprocal rank fusion?** BM25 scores and cosine similarities are on different scales; RRF only uses
+  ranks, so it needs no calibration.
+- **nDCG@10 vs Recall@100?** nDCG@10 rewards putting relevant answers at the very top (what the LLM sees);
+  Recall@100 says whether the reranker even gets a chance to find them.
+- **How do you stop the LLM inventing sources?** It only sees numbered passages, must cite them, and
+  `check_citations` rejects answers with no citation or a number it was never shown.
 
 ## Resume bullets (fill in from `results/summary.md`)
 
