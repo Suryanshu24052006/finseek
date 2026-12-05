@@ -19,16 +19,14 @@ ML team actually asks: **does training our own retriever on in-domain data beat 
 off-the-shelf one, by how much, and is the gain real?** It then puts the better retriever behind
 a question-answering demo whose answers cite their sources, with the citations checked automatically.
 
-- **Data:** FiQA-2018 (BEIR), 57,638 answers from finance forums, 6,648 questions with human relevance labels.
-- **Model:** `BAAI/bge-small-en-v1.5` (33M parameters) fine-tuned with contrastive loss and BM25 hard negatives.
-- **Compared against:** BM25, the same model before fine-tuning, hybrid search (RRF), and a cross-encoder reranker.
-- **Evaluation:** nDCG@10, Recall@10/100, MRR@10 on the 648 test questions, with a paired randomization test.
-- **Demo:** Gradio app on a free Hugging Face Space; a small open LLM answers only from the retrieved passages.
+Data: FiQA-2018 (BEIR), 57,638 finance-forum answers and 6,648 questions with human relevance labels.
+Model: `BAAI/bge-small-en-v1.5`. Metrics: nDCG@10, Recall@10/100, MRR@10 on 648 test questions.
 
 ## Results
 
-Run [`notebooks/colab.ipynb`](notebooks/colab.ipynb) on a free T4 (about 25 minutes). It writes
-`results/summary.md`; paste that table here.
+> **Status:** code complete and tested (CI green); the first full run is pending. Run
+> [`notebooks/colab.ipynb`](notebooks/colab.ipynb) on a free T4 (about 25 minutes), then paste
+> `results/summary.md` here.
 
 | System | nDCG@10 | Recall@10 | Recall@100 | MRR@10 | ms / query |
 | --- | --- | --- | --- | --- | --- |
@@ -100,19 +98,6 @@ app.py        Gradio demo for a Hugging Face Space
 notebooks/    colab.ipynb: train, evaluate, publish model + Space
 tests/        fast unit tests and an end-to-end smoke test
 ```
-
-## Design choices worth defending
-
-- **Fine-tune a small model, not a big one.** A 33M model trains in minutes on a free GPU and
-  answers a query in milliseconds on CPU. The question is whether domain data closes the gap to
-  larger general models, which is what teams with latency budgets need to know.
-- **Hard negatives from BM25.** In-batch negatives are mostly easy (different topics). BM25
-  negatives share keywords with the question, so the model must learn meaning, not overlap.
-  The notebook has an in-batch-only ablation to measure what they add.
-- **Significance, not just a bigger number.** 648 test questions is small; a paired randomization
-  test on per-question nDCG@10 says whether the gain could be noise.
-- **Citations are checked, not trusted.** The demo shows whether every cited number points at a
-  passage the model was actually given.
 
 ## Limitations
 
